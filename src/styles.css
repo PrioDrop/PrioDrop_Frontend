@@ -1,1 +1,190 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+ * Tailwind v4 entry, loaded through .postcssrc.json. Design tokens and the
+ * shared utilities (btn, field, card, ...) of the PrioDrop design live here.
+ */
+@import "tailwindcss" source("./");
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-subtle: var(--subtle);
+  --color-blood: var(--blood);
+  --color-blood-dark: var(--blood-dark);
+  --color-blood-soft: var(--blood-soft);
+  --color-blood-line: var(--blood-line);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.97 0.001 106);
+  --foreground: oklch(0.214 0.003 286);
+  --card: oklch(1 0 0);
+  --primary: oklch(0.214 0.003 286);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(1 0 0);
+  --muted: oklch(0.955 0.002 106);
+  --muted-foreground: oklch(0.44 0.01 286);
+  --subtle: oklch(0.52 0.012 286);
+  --blood: oklch(0.51 0.18 29);
+  --blood-dark: oklch(0.43 0.19 29);
+  --blood-soft: oklch(0.97 0.02 29);
+  --blood-line: oklch(0.51 0.18 29 / 35%);
+  --ok: oklch(0.5 0.09 162);
+  --ok-soft: oklch(0.96 0.025 162);
+  --border: oklch(0.19 0.003 286 / 10%);
+  --input: oklch(0.19 0.003 286 / 18%);
+  --ring: oklch(0.51 0.18 29);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+  h1 {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--blood);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: oklch(0.214 0.003 286 / 45%);
+  }
+}
+
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+@utility card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+@utility btn-primary {
+  background: var(--blood);
+  color: oklch(1 0 0);
+  &:hover:not(:disabled) {
+    background: var(--blood-dark);
+    box-shadow: 0 6px 16px -8px var(--blood);
+  }
+  &:active:not(:disabled) {
+    background: oklch(0.36 0.18 29);
+  }
+}
+@utility btn-secondary {
+  background: var(--secondary);
+  color: var(--foreground);
+  border-color: var(--input);
+  &:hover:not(:disabled) {
+    background: var(--blood-soft);
+    color: var(--blood);
+    border-color: var(--blood-line);
+  }
+}
+@utility field {
+  min-height: 44px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--input);
+  background: var(--card);
+  font-size: 14px;
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+  &:hover {
+    border-color: var(--blood-line);
+  }
+  &:focus {
+    outline: 2px solid var(--blood);
+    outline-offset: -1px;
+    border-color: var(--blood);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--blood);
+    background: var(--blood-soft);
+  }
+}
+@utility label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  margin-bottom: 4px;
+}
+
+/* Interactive surfaces: every hover state leans red. */
+@utility row {
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+  &:hover {
+    background: var(--blood-soft);
+    box-shadow: inset 3px 0 0 var(--blood);
+  }
+}
+@utility row-selected {
+  background: var(--blood-soft);
+  box-shadow: inset 3px 0 0 var(--blood);
+}
+@utility navlink {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 14px;
+  color: var(--muted-foreground);
+  transition: background-color 0.15s, color 0.15s;
+  &:hover {
+    background: var(--blood-soft);
+    color: var(--blood);
+  }
+}
+@utility card-hover {
+  transition: border-color 0.15s, box-shadow 0.15s;
+  &:hover {
+    border-color: var(--blood-line);
+    box-shadow: 0 10px 24px -18px var(--blood);
+  }
+}

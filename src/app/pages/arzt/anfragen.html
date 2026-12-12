@@ -1,0 +1,109 @@
+<h1>Meine Anfragen</h1>
+<p class="mt-1 text-sm text-muted-foreground">{{ user()?.facility }}</p>
+@if (message()) {
+  <app-alert tone="info" class="mt-4">{{ message() }}</app-alert>
+}
+
+<div class="mt-6 grid gap-6 xl:grid-cols-[1fr_340px]">
+  <div class="card overflow-x-auto">
+    @if (rows().length === 0) {
+      <div class="p-12 text-center">
+        <p class="font-medium">Noch keine Anfragen</p>
+        <p class="mt-1 text-sm text-muted-foreground">Gestellte Blutanfragen erscheinen hier.</p>
+        <a routerLink="/arzt/neu" class="btn btn-primary mt-4">Neue Blutanfrage</a>
+      </div>
+    } @else {
+      <table class="w-full text-sm">
+        <caption class="sr-only">Blutanfragen von {{ user()?.facility }}</caption>
+        <thead class="border-b text-left text-xs text-subtle">
+          <tr>
+            <th scope="col" class="px-4 py-3 font-medium">Patient</th>
+            <th scope="col" class="px-4 py-3 font-medium">Blutprodukt und Gruppe</th>
+            <th scope="col" class="px-4 py-3 font-medium">OP-Termin</th>
+            <th scope="col" class="px-4 py-3 font-medium">Stand</th>
+            <th scope="col" class="px-4 py-3 font-medium">Aktion</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.r.id) {
+            <tr
+              class="border-b transition-colors last:border-0 hover:bg-blood-soft"
+              [class.row-selected]="vetoRequest()?.id === row.r.id"
+            >
+              <td class="num px-4 py-3 whitespace-nowrap">{{ row.r.patientId }}</td>
+              <td class="px-4 py-3 whitespace-nowrap">
+                {{ row.r.product }} ·
+                <span class="num whitespace-nowrap" [class.text-blood]="row.r.group === '0 neg'">{{ row.r.group }}</span>
+              </td>
+              <td class="num px-4 py-3 whitespace-nowrap">{{ row.opAt }}</td>
+              <td class="px-4 py-3">
+                <app-status-badge [status]="row.r.status" />
+                @if (row.r.vetoCount > 0) {
+                  <span class="ml-2 text-xs text-subtle">Veto {{ row.r.vetoCount }}/2</span>
+                }
+              </td>
+              <td class="px-4 py-2">
+                @if (row.r.status === 'zugeteilt') {
+                  <button type="button" class="btn btn-secondary" (click)="askCancel(row.r.id)">
+                    Stornieren<span class="sr-only"> {{ row.r.patientId }}</span>
+                  </button>
+                }
+                @if (row.r.status === 'unterlegen' || row.r.status === 'neu_bewertet') {
+                  @if (row.veto.ok) {
+                    <button type="button" class="btn btn-secondary" (click)="openVeto(row.r)">
+                      Veto<span class="sr-only"> für {{ row.r.patientId }}</span>
+                    </button>
+                  } @else {
+                    <span class="text-xs text-subtle">Kein Veto: {{ row.veto.why }}</span>
+                  }
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  @if (vetoRequest(); as current) {
+    <aside class="card h-fit p-6" aria-labelledby="veto-heading">
+      <form class="space-y-4" (submit)="submitVeto($event)">
+        <h2 id="veto-heading" class="font-semibold">Veto für <span class="num">{{ current.patientId }}</span></h2>
+        <p class="text-sm text-muted-foreground">
+          {{
+            current.vetoCount === 0
+              ? 'Das erste Veto löst eine Neubewertung durch die KI aus.'
+              : 'Ein zweites Veto übergibt den Fall an den Chefarzt.'
+          }}
+        </p>
+        <div>
+          <label class="label" for="vsym">Aktualisierte Symptome (optional)</label>
+          <textarea #vetoText id="vsym" rows="5" class="field" [formField]="vetoForm.symptomText"></textarea>
+        </div>
+        <div class="flex gap-2">
+          <button type="submit" class="btn btn-primary">Veto einreichen</button>
+          <button type="button" class="btn btn-secondary" (click)="closeVeto()">Abbrechen</button>
+        </div>
+      </form>
+    </aside>
+  }
+</div>
+
+<dialog
+  #cancelDialog
+  class="m-auto w-full max-w-md rounded-xl border bg-card p-6 text-foreground shadow-xl"
+  aria-labelledby="cancel-title"
+  aria-describedby="cancel-desc"
+>
+  <h2 id="cancel-title" class="text-lg font-semibold">
+    Anfrage <span class="num">{{ toCancel()?.patientId }}</span> stornieren?
+  </h2>
+  <p id="cancel-desc" class="mt-2 text-sm text-muted-foreground">
+    Blut wird freigegeben und dem nächsten Fall zugeteilt. {{ toCancel()?.product }} · {{ toCancel()?.group }}. Dieser
+    Schritt kann nicht rückgängig gemacht werden.
+  </p>
+  <div class="mt-6 flex justify-end gap-2">
+    <button type="button" class="btn btn-secondary" (click)="closeCancel()">Abbrechen</button>
+    <button type="button" class="btn btn-primary" (click)="confirmCancel()">Stornieren bestätigen</button>
+  </div>
+</dialog>
