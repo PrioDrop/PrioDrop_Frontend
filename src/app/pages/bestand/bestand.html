@@ -1,0 +1,56 @@
+<h1>Blutbestand</h1>
+<p class="mt-1 text-sm text-muted-foreground">Blutspendeeinrichtung · Einheiten je Blutprodukt und Blutgruppe</p>
+
+<form (submit)="save($event)" novalidate aria-label="Blutbestand">
+  <div class="mt-4 space-y-2">
+    @if (tried() && invalid()) {
+      <app-alert>Negative oder fehlende Mengen. Der Bestand wurde nicht gespeichert.</app-alert>
+    }
+    @if (saved()) {
+      <app-alert tone="ok">Bestand gespeichert.</app-alert>
+    }
+  </div>
+
+  <div class="card mt-6 overflow-x-auto">
+    <table class="text-sm">
+      <caption class="sr-only">Einheiten je Blutprodukt (Zeilen) und Blutgruppe (Spalten)</caption>
+      <thead class="border-b text-left text-xs text-subtle">
+        <tr>
+          <th scope="col" class="px-4 py-3 font-medium">Blutprodukt</th>
+          @for (g of groups; track g) {
+            <th scope="col" class="num px-2 py-3 font-medium" [class.text-blood]="g === '0 neg'">{{ g }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of products; track p) {
+          <tr class="border-b transition-colors last:border-0 hover:bg-blood-soft">
+            <th scope="row" class="px-4 py-3 text-left font-normal whitespace-nowrap">{{ p }}</th>
+            @for (g of groups; track g) {
+              <td class="px-2 py-2">
+                <input
+                  inputmode="numeric"
+                  class="field num w-[72px] text-right"
+                  [attr.aria-label]="p + ' ' + g"
+                  [formField]="stockForm[p][g]"
+                  [attr.aria-invalid]="cellInvalid(p, g)"
+                  (input)="saved.set(false)"
+                />
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (reserved().length) {
+    <p class="mt-3 text-sm text-muted-foreground">
+      Reserviert für offene Aufträge beim Chefarzt:
+      @for (c of reserved(); track c.id) {
+        <span class="num mr-3" [title]="c.title">{{ c.label }}</span>
+      }
+    </p>
+  }
+  <button type="submit" class="btn btn-primary mt-6">Bestand speichern</button>
+</form>

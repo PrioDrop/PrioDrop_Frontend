@@ -1,0 +1,62 @@
+<h1>Abgeschlossene Aufträge</h1>
+<p class="mt-1 text-sm text-muted-foreground">Reihenfolge des Eingangs</p>
+
+<div class="mt-6 grid gap-6 xl:grid-cols-[1fr_380px]">
+  <div class="card h-fit overflow-x-auto">
+    <table class="w-full text-sm">
+      <caption class="sr-only">Abgeschlossene Aufträge. Fall auswählen, um die KI-Begründung zu sehen.</caption>
+      <thead class="border-b text-left text-xs text-subtle">
+        <tr>
+          <th scope="col" class="px-4 py-3 font-medium">Fall</th>
+          <th scope="col" class="px-4 py-3 font-medium">Blutprodukt</th>
+          <th scope="col" class="px-4 py-3 font-medium">Zuteilung</th>
+          <th scope="col" class="px-4 py-3 font-medium">Entschieden</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (x of done(); track x.id) {
+          <tr class="row border-b last:border-0" [class.row-selected]="x.id === current()?.id" (click)="select(x.id)">
+            <td class="px-4 py-3">
+              <!-- The row is clickable for mouse users; this button is the keyboard and screen reader target. -->
+              <button
+                type="button"
+                class="num cursor-pointer underline-offset-2 hover:underline"
+                [attr.aria-current]="x.id === current()?.id ? 'true' : null"
+                [attr.aria-label]="'Fall ' + x.id + ' anzeigen'"
+                (click)="select(x.id); $event.stopPropagation()"
+              >{{ x.id }}</button>
+            </td>
+            <td class="px-4 py-3">{{ x.product }} · <span class="num">{{ x.group }}</span></td>
+            <td class="px-4 py-3"><span class="text-ok">Krankenhaus {{ x.winner }}</span></td>
+            <td class="px-4 py-3">
+              {{ x.decidedBy }}
+              @if (x.kiAusfall) {
+                <span class="text-blood"> (KI-Ausfall)</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (current(); as c) {
+    <aside class="card h-fit space-y-5 p-6" aria-labelledby="reason-heading" aria-live="polite">
+      <h2 id="reason-heading" class="font-semibold">KI-Begründung zu Fall <span class="num">{{ c.id }}</span></h2>
+      @if (c.reasoning === null) {
+        <app-alert>KI nicht erreichbar. Zu diesem Fall liegen keine Punkte und keine Begründung vor.</app-alert>
+      } @else {
+        @for (s of sides(); track s.r.id) {
+          <div>
+            <div class="mb-2 flex justify-between text-sm font-medium">
+              <span>Krankenhaus {{ s.r.hospital }} · <span class="num">{{ s.r.patientId }}</span></span>
+              <span class="num" [class.text-blood]="s.won">{{ s.score }}</span>
+            </div>
+            <app-symptom-list [symptoms]="s.r.symptoms" />
+          </div>
+        }
+        <p class="text-sm leading-relaxed text-muted-foreground">{{ c.reasoning }}</p>
+      }
+    </aside>
+  }
+</div>

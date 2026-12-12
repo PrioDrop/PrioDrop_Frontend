@@ -1,0 +1,70 @@
+<h1>Offene Aufträge</h1>
+<p class="mt-1 text-sm text-muted-foreground">Reihenfolge des Eingangs · Blut bleibt bis zur Entscheidung reserviert</p>
+@if (message()) {
+  <app-alert tone="ok" class="mt-4">{{ message() }}</app-alert>
+}
+
+<div class="mt-6 grid gap-6 xl:grid-cols-[300px_1fr]">
+  <nav class="card h-fit overflow-hidden" aria-label="Offene Fälle">
+    @if (open().length === 0) {
+      <p class="p-6 text-sm text-muted-foreground">Keine offenen Aufträge.</p>
+    }
+    <ul>
+      @for (x of open(); track x.id) {
+        <li class="border-b last:border-0">
+          <button
+            type="button"
+            class="row flex min-h-[44px] w-full items-center justify-between px-4 py-3 text-left"
+            [class.row-selected]="x.id === current()?.id"
+            [attr.aria-current]="x.id === current()?.id ? 'true' : null"
+            (click)="select(x.id)"
+          >
+            <span>
+              <span class="num block font-medium">Fall {{ x.id }}</span>
+              <span
+                class="block text-xs"
+                [class]="x.reason === 'KI nicht erreichbar' ? 'text-blood' : 'text-muted-foreground'"
+              >{{ x.reason }}</span>
+            </span>
+            <span class="text-right">
+              <span class="num block text-sm">{{ x.time }}</span>
+              <span class="num block text-xs" [class]="x.group === '0 neg' ? 'text-blood' : 'text-subtle'">{{ x.group }}</span>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  @if (current(); as c) {
+    <section class="space-y-4" aria-labelledby="case-heading">
+      <div>
+        <h2 id="case-heading" class="text-lg font-semibold">
+          {{ c.product }} · <span class="num" [class.text-blood]="c.group === '0 neg'">{{ c.group }}</span>
+        </h2>
+        <p class="text-sm text-muted-foreground">
+          Fall <span class="num">{{ c.id }}</span> · Grund der Übergabe: {{ c.reason }}
+        </p>
+      </div>
+      <div class="grid gap-4 md:grid-cols-2">
+        <app-hospital-column label="Krankenhaus A" [request]="pair().a" [lead]="pair().leadA" />
+        <app-hospital-column label="Krankenhaus B" [request]="pair().b" [lead]="pair().leadB" />
+      </div>
+      <div class="card card-hover p-5">
+        <h3 class="font-semibold">Begründung der KI</h3>
+        <div class="mt-2 text-sm">
+          @if (c.reasoning) {
+            <p class="leading-relaxed text-muted-foreground">{{ c.reasoning }}</p>
+          } @else {
+            <app-alert>KI nicht erreichbar. Zu diesem Fall liegen keine Punkte und keine Begründung vor.</app-alert>
+          }
+        </div>
+        <p class="mt-3 border-t pt-3 text-xs text-subtle">Die KI bewertet und begründet, die Entscheidung trifft der Chefarzt.</p>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" class="btn btn-primary" (click)="allocate('A')">Krankenhaus A zuteilen</button>
+        <button type="button" class="btn btn-secondary" (click)="allocate('B')">Krankenhaus B zuteilen</button>
+      </div>
+    </section>
+  }
+</div>

@@ -1,0 +1,58 @@
+<div class="flex min-h-screen flex-col">
+  <div class="grid flex-1 lg:grid-cols-2">
+    <section class="flex flex-col justify-between gap-12 p-12" aria-label="PrioDrop">
+      <app-logo />
+      <div class="max-w-xl">
+        <p class="text-5xl font-semibold leading-tight tracking-tight">
+          Knappes <span class="text-blood">Blut</span> dorthin, wo es am dringendsten gebraucht wird
+        </p>
+        <p class="mt-6 text-lg text-muted-foreground">
+          Die KI bewertet die Symptome, ein Vergleich der Punkte entscheidet, bei knappen Ergebnissen entscheidet der
+          Chefarzt. Jede Zuteilung bleibt nachvollziehbar.
+        </p>
+      </div>
+      <div></div>
+    </section>
+
+    <main class="flex items-center justify-center border-l bg-card p-12">
+      <form (submit)="submit($event)" class="w-full max-w-sm space-y-4">
+        <h1>Anmelden</h1>
+        <span aria-hidden="true" class="block h-0.5 w-12 rounded-full bg-blood"></span>
+        @if (error()) {
+          <app-alert>{{ error() }}</app-alert>
+        }
+        <div>
+          <label class="label" for="email">E-Mail-Adresse</label>
+          <input id="email" type="email" autocomplete="username" class="field" [formField]="loginForm.email" />
+        </div>
+        <div>
+          <label class="label" for="pw">Passwort</label>
+          <input id="pw" type="password" autocomplete="current-password" class="field" [formField]="loginForm.password" />
+        </div>
+        <button class="btn btn-primary w-full" type="submit">Anmelden</button>
+
+        <div class="pt-4">
+          <h2 class="label" id="demo-heading">Demo-Konten</h2>
+          <ul class="space-y-2" aria-labelledby="demo-heading">
+            @for (a of accounts; track a.email) {
+              <li>
+                <button
+                  type="button"
+                  class="btn btn-secondary w-full flex-col items-start! gap-0.5 py-2.5! text-left"
+                  (click)="useAccount(a.email, a.password)"
+                >
+                  <span>{{ a.label }}</span>
+                  <span class="num text-xs text-subtle">{{ a.email }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      </form>
+    </main>
+  </div>
+  <footer class="border-t border-blood-line/60 px-12 py-4 text-sm text-subtle">
+    <span class="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-blood align-middle" aria-hidden="true"></span>
+    Prototyp mit Testdaten, keine echten Patientendaten
+  </footer>
+</div>

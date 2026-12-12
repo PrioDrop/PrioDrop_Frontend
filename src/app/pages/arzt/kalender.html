@@ -1,0 +1,63 @@
+<h1>OP-Kalender</h1>
+<p class="mt-1 text-sm text-muted-foreground">
+  {{ user()?.facility }} · Datum anklicken, um eine OP mit Blutanfrage einzutragen
+</p>
+
+<section class="card mt-6 overflow-hidden" aria-labelledby="month-heading">
+  <div class="flex items-center justify-between border-b px-4 py-3">
+    <button type="button" class="btn btn-secondary" (click)="shift(-1)">Vorheriger Monat</button>
+    <h2 id="month-heading" class="font-semibold" aria-live="polite">{{ monthLabel() }}</h2>
+    <button type="button" class="btn btn-secondary" (click)="shift(1)">Nächster Monat</button>
+  </div>
+  <div class="grid grid-cols-7 border-b text-xs text-subtle" aria-hidden="true">
+    @for (d of days; track d) {
+      <div class="px-3 py-2 font-medium">{{ d }}</div>
+    }
+  </div>
+  <ul class="grid grid-cols-7">
+    @for (c of cells(); track $index) {
+      @if (c) {
+        <li class="group relative min-h-[112px] border-r border-b p-2 transition-colors hover:bg-blood-soft">
+          <div class="flex items-center justify-between">
+            <span
+              class="num text-sm"
+              [class]="c.today ? 'rounded-md bg-blood px-1.5 text-primary-foreground' : c.past ? 'text-subtle' : ''"
+            >
+              <span class="sr-only">{{ c.label }}</span><span aria-hidden="true">{{ c.day }}</span>
+            </span>
+            @if (!c.past) {
+              <a
+                routerLink="/arzt/neu"
+                [queryParams]="{ datum: c.key }"
+                class="relative z-10 text-xs text-blood opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
+                [attr.aria-label]="'OP am ' + c.label + ' eintragen'"
+              >+ OP eintragen</a>
+            }
+          </div>
+          @if (c.ops.length) {
+            <ul class="mt-1 space-y-1">
+              @for (op of c.ops; track op.r.id) {
+                <li class="rounded border px-1.5 py-0.5 text-xs" [class]="op.tone" [title]="op.info">
+                  <span class="num">{{ op.time }} {{ op.r.patientId }}</span> · <span class="num">{{ op.r.group }}</span>
+                  <span class="sr-only">, {{ op.info }}</span>
+                </li>
+              }
+            </ul>
+          }
+          @if (!c.past) {
+            <!-- Whole cell is clickable for mouse users; keyboard users use the link above. -->
+            <a
+              routerLink="/arzt/neu"
+              [queryParams]="{ datum: c.key }"
+              class="absolute inset-0"
+              tabindex="-1"
+              aria-hidden="true"
+            ></a>
+          }
+        </li>
+      } @else {
+        <li class="min-h-[112px] border-r border-b bg-muted/40" aria-hidden="true"></li>
+      }
+    }
+  </ul>
+</section>
