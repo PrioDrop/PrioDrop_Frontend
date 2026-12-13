@@ -78,7 +78,7 @@ export class NeueAnfrage {
     this.model.set(emptyModel());
   }
 
-  /** Red outline only after a send attempt, as in the mockup. */
+  /** Red outline only after a send attempt. */
   protected invalid(field: 'patientId' | 'group' | 'product' | 'opAt' | 'symptomText') {
     return this.tried() && this.requestForm[field]().invalid();
   }
